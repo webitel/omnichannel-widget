@@ -9,6 +9,8 @@ module.exports = {
   reporters: ['default', 'bamboo-jest-reporter'],
   moduleNameMapper: { '\\.(css|less)$': '<rootDir>/tests/unit/mock/fileMock.js' },
   collectCoverage: true,
+  // json-summary + json are what the CI coverage report reads (see node-checks.yml)
+  coverageReporters: ['json-summary', 'json', 'text-summary'],
   // coverageThreshold: {
   //   global: {
   //     branches: 80,
