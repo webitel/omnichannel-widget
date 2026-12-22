@@ -1,5 +1,18 @@
 import MessageStatus from '../enums/MessageStatus.enum';
-import MessageType from '../enums/MessageType.enum';
+import hasOwn from '../../../app/scripts/hasOwn';
+
+const MESSAGE_FIELDS = Object.freeze([
+  'id',
+  'type',
+  'text',
+  'file',
+  'buttons',
+  'from',
+  'createdAt',
+  'error',
+]);
+const DEFAULT_SENDING_TIMEOUT = 5;
+const MAX_TIMER_DELAY = 2 ** 31 - 1;
 
 export default class Message {
   /*
@@ -27,27 +40,27 @@ export default class Message {
   }
 
   #initMessage(message) {
-    switch (message.type) {
-      case MessageType.ERROR:
-      case MessageType.TEXT:
-      case MessageType.FILE:
-      default:
-        Object.assign(this, message);
-    }
+    MESSAGE_FIELDS.forEach((field) => {
+      if (hasOwn(message, field)) this[field] = message[field];
+    });
   }
 
-  #initPreview({ seq, ...rest }) {
+  #initPreview(message) {
     this.createdAt = new Date().setSeconds(0);
-    Object.assign(this, rest);
-    this.seq = seq;
+    this.#initMessage(message);
+    this.seq = message.seq;
   }
 
-  setSendingTimeout(timeout = 5) {
+  setSendingTimeout(timeout = DEFAULT_SENDING_TIMEOUT) {
+    const seconds = Number(timeout);
+    const delay = Number.isFinite(seconds) && seconds >= 0
+      ? Math.min(seconds * 1000, MAX_TIMER_DELAY)
+      : DEFAULT_SENDING_TIMEOUT * 1000;
     return new Promise((resolve) => {
       setTimeout(() => {
         this._notSent = true;
         resolve();
-      }, timeout * 1000);
+      }, delay);
     });
   }
 }

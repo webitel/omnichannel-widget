@@ -12,12 +12,13 @@ const sendFile = async ({
                           onUploadProgress,
                           cancelToken,
                         }) => {
-  const url = `${uri.replace('ws', 'http')}?filename=${file.name}`;
+  const url = `${uri.replace(/^ws/i, 'http')}?filename=${encodeURIComponent(file.name)}`;
   const headers = {
     'Content-Type': file.type,
   };
   const response = await axios.post(url, file, {
     withCredentials: true,
+    xsrfCookieName: null,
     headers,
     onUploadProgress,
     cancelToken: cancelToken.token,

@@ -47,6 +47,7 @@ import WtOmniWidgetWindow from './wt-omni-widget-window/wt-omni-widget-window.vu
 import WtOmniWidgetPopup from './wt-omni-widget-popup/wt-omni-widget-popup.vue';
 import WidgetChannel from '../enums/WidgetChannel.enum';
 import GlobalEvent from '../enums/GlobalEvent.enum';
+import SessionState from '../../modules/call/enums/SessionState.enum';
 
 let openTimeoutContainer = null;
 
@@ -96,17 +97,28 @@ export default {
       if (this.config.view.lang) this.$i18n.locale = this.config.view.lang;
       document.documentElement.style.setProperty('--wt-omni-widget__accent-color', this.config.view.accentColor);
       document.documentElement.style.setProperty('--wt-omni-widget__buttons-menu-opacity', this.config.view.btnOpacity);
-      if (!this.config.captcha?.showFlag) {
-        document.styleSheets[0].insertRule('.grecaptcha-badge { visibility: hidden; }', 0);
-      }
+      if (this.config.captcha && !this.config.captcha.showFlag) this.hideCaptchaBadge();
 
       this.setupOpenTimeout();
+    },
+    hideCaptchaBadge() {
+      const id = 'wt-omni-widget-captcha-badge-style';
+      if (document.getElementById(id)) return;
+      const style = document.createElement('style');
+      style.id = id;
+      style.textContent = '.grecaptcha-badge { visibility: hidden; }';
+      document.head.appendChild(style);
+    },
+    openChatByTimeout() {
+      const { session, sessionState } = this.$store.state.call;
+      if (session || sessionState !== SessionState.IDLE) return;
+      this.setActiveChannel({ channel: WidgetChannel.CHAT });
     },
     setupOpenTimeout() {
       const openTimeout = this.config.chat?.openTimeout;
       if (openTimeoutContainer) openTimeoutContainer = clearTimeout(openTimeoutContainer);
       if (typeof openTimeout === 'number' && openTimeout >= 0) {
-        openTimeoutContainer = setTimeout(() => this.setActiveChannel({ channel: WidgetChannel.CHAT }), openTimeout * 1000); // sec -> msec
+        openTimeoutContainer = setTimeout(() => this.openChatByTimeout(), openTimeout * 1000); // sec -> msec
       }
     },
     setActiveChannel({ channel, options }) {

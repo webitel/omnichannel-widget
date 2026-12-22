@@ -9,7 +9,7 @@
       :message="message"
       :namespace="namespace"
       :key="key"
-      :is="componentMap[message.type]"
+      :is="getMessageComponent(message)"
     ></component>
   </article>
 </template>
@@ -19,6 +19,7 @@ import { mapState } from 'vuex';
 import getNamespacedState from '@webitel/ui-sdk/src/store/helpers/getNamespacedState';
 import chatScroll from '../../../../app/directives/chat-scroll/chatScroll';
 import scrollToBottom from '../../../../app/directives/chat-scroll/scripts/scrollToBottom';
+import hasOwn from '../../../../app/scripts/hasOwn';
 import MessageType from '../../enums/MessageType.enum';
 import Message from './messages/message/message.vue';
 import EventMessage from './messages/event-message/event-message.vue';
@@ -51,6 +52,9 @@ export default {
     }),
   },
   methods: {
+    getMessageComponent({ type }) {
+      return hasOwn(this.componentMap, type) ? this.componentMap[type] : null;
+    },
     scrollToBottom() {
       return scrollToBottom(this.$refs['chat-messages-container']);
     },

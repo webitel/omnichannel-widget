@@ -44,7 +44,13 @@ export default class WebsocketController {
   }
 
   _wsOnMessage({ data }) {
-    const message = JSON.parse(data);
+    let message;
+    try {
+      message = JSON.parse(data);
+    } catch (err) {
+      console.error(err);
+      return;
+    }
     this._callback({ type: MessageEvents.MESSAGE, data: message });
   }
 

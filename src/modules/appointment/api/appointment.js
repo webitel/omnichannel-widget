@@ -8,11 +8,11 @@ const getExpire = () => localStorage.getItem('wt-appointment-key-expire');
 
 const clearKey = () => {
   localStorage.removeItem('wt-appoinment-key');
-  localStorage.removeItem('wt-appoinment-key-expire');
+  localStorage.removeItem('wt-appointment-key-expire');
 };
 
 const checkKey = () => {
-  if (getExpire() <= Date.now()) clearKey();
+  if (!(Number(getExpire()) > Date.now())) clearKey();
 };
 
 const generateHeaders = () => {

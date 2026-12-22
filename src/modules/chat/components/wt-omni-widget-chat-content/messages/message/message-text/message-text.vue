@@ -22,6 +22,7 @@ export default {
     parsedText() {
       return linkifyHtml(he.encode(dompurify.sanitize(this.text)), {
         target: '_blank',
+        rel: 'noopener noreferrer',
       });
     },
   },

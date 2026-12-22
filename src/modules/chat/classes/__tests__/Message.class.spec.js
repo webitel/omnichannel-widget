@@ -25,8 +25,8 @@ describe('Message class', () => {
   let output;
 
   beforeEach(() => {
-    input = { id: 1, foo: [{ jest: 'jest' }] };
-    output = { id: 1, foo: [{ jest: 'jest' }], _notSent: false, };
+    input = { id: 1, text: 'jest' };
+    output = { id: 1, text: 'jest', _notSent: false, };
   });
 
   it('correctly parses Text message (MessageType.TEXT)', () => {
@@ -58,5 +58,32 @@ describe('Message class', () => {
     input.type = MessageType.CLOSED;
     output.type = MessageType.CLOSED;
     expect(new Message(input)).toEqual(output);
+  });
+
+  it('takes only known fields', () => {
+    const msg = JSON.parse('{"id":1,"text":"jest","status":"read","preview":true,"_notSent":true,"seq":7,"__proto__":{"a":1}}');
+    const message = new Message(msg);
+    expect(message).toEqual({ id: 1, text: 'jest', _notSent: false });
+    expect(message).toBeInstanceOf(Message);
+    expect(message.a).toBeUndefined();
+  });
+
+  it('keeps fields of outgoing message', () => {
+    const message = new Message({ type: MessageType.FILE, file: { id: 1 }, seq: 3 });
+    expect(Object.keys(message).sort()).toEqual(['_notSent', 'createdAt', 'file', 'seq', 'type']);
+  });
+
+  it.each([
+    [2, 2000],
+    ['2', 2000],
+    ['jest', 5000],
+    [-1, 5000],
+    [undefined, 5000],
+    [1e12, 2 ** 31 - 1],
+  ])('timeout %p is %d ms', (timeout, delay) => {
+    const spy = jest.spyOn(global, 'setTimeout').mockImplementationOnce(() => {});
+    new Message({}).setSendingTimeout(timeout);
+    expect(spy).toHaveBeenCalledWith(expect.any(Function), delay);
+    spy.mockRestore();
   });
 });

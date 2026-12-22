@@ -14,9 +14,9 @@ describe('Message Attachment', () => {
     expect(wrapper.exists()).toBe(true);
   });
 
-  it('renders text as plain text', () => {
+  it('downloads file by its link', () => {
     const wrapper = shallowMount(MessageAttachment, {
-      propsData: { file },
+      propsData: { file: { url: 'https://example.com/file' } },
       stubs,
     });
     const link = {
@@ -26,5 +26,15 @@ describe('Message Attachment', () => {
         .mockImplementationOnce(() => link);
     wrapper.vm.downloadDocument();
     expect(link.click).toHaveBeenCalled();
+    expect(link.href).toBe('https://example.com/file');
+    expect(link.rel).toBe('noopener noreferrer');
+  });
+
+  it.each(['javascript:void(0)', 'data:text/html,jest', undefined])('does not follow %j', (url) => {
+    const wrapper = shallowMount(MessageAttachment, { propsData: { file: { url } }, stubs });
+    const click = jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    wrapper.vm.downloadDocument();
+    expect(click).not.toHaveBeenCalled();
+    click.mockRestore();
   });
 });

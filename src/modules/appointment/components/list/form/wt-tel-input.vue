@@ -16,6 +16,8 @@
     </wt-label>
     <div class="wt-input__wrapper">
       <vue-tel-input
+        :auto-default-country="false"
+        :default-country="defaultCountry"
         :input-options="{
           placeholder: placeholder || label,
           required,
@@ -32,6 +34,7 @@
 <script>
 import { VueTelInput } from 'vue-tel-input';
 import 'vue-tel-input/dist/vue-tel-input.css';
+import getDefaultCountry from '../../../scripts/getDefaultCountry';
 import validationMixin from '../../../../../app/mixins/validationMixin/validationMixin';
 
 export default {
@@ -85,6 +88,10 @@ export default {
   computed: {
     hasLabel() {
       return !!(this.label || this.$slots.label);
+    },
+
+    defaultCountry() {
+      return getDefaultCountry(this.config.view.lang);
     },
 
     requiredLabel() {

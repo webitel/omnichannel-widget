@@ -15,6 +15,8 @@
 
 <script>
 import { mapActions } from 'vuex';
+import hasOwn from '../../../../../../../app/scripts/hasOwn';
+import safeUrl from '../../../../../../../app/scripts/safeUrl';
 import MenuButton from './menu-button.vue';
 import MenuButtonType from '../../../../../enums/MenuButtonType.enum';
 
@@ -40,7 +42,7 @@ export default {
     menu() {
       // [{ button: [{}, {}] }, { button: [{}] }] -> [{}, {}, {}]
       return this.buttons.reduce((buttons, { button }) => buttons.concat(
-        button.filter(({ type }) => ALLOWED_BUTTON_TYPES[type]),
+        button.filter(({ type }) => hasOwn(ALLOWED_BUTTON_TYPES, type)),
       ), []);
     },
     showMenu() {
@@ -67,7 +69,8 @@ export default {
       }
     },
     openLink({ url }) {
-      window.open(url, '_blank').focus();
+      const href = safeUrl(url);
+      if (href) window.open(href, '_blank', 'noopener,noreferrer');
     },
   },
 };

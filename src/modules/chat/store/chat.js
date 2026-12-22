@@ -2,6 +2,7 @@ import { objSnakeToCamel } from '@webitel/ui-sdk/src/scripts/caseConverters';
 import axios from 'axios';
 import dompurify from 'dompurify';
 import i18n from '../../../app/locale/i18n';
+import hasOwn from '../../../app/scripts/hasOwn';
 import MessageEvents from '../../../app/websocket/enums/MessageEvents.enum';
 import ChatAPI from '../api/chat';
 import Message from '../classes/Message.class';
@@ -33,7 +34,7 @@ const getters = {
   // check seq cause if no session message => no user => getter is always falsy
   IS_MY_MESSAGE: (state) => (message) => (
     !!message.seq
-    || message.from?.contact === state.user?.contact
+    || (!!message.from?.contact && message.from.contact === state.user?.contact)
   ),
   SHOW_BUTTONS: (state, getters) => (message) => {
     const findLastIndexOf = (arr) => (callback) => {
@@ -94,11 +95,16 @@ const actions = {
     context.dispatch('SET_CONNECTION_STATUS', true) // set "true" to isConnectionClosed
   ),
 
-  ON_WEBSOCKET_MESSAGE: (context, msg) => (
-    !msg.data.type && !msg.data.message
-      ? context.dispatch('ON_SESSION_INFO_MESSAGE', objSnakeToCamel(msg.data))
-      : context.dispatch('ON_MESSAGE', objSnakeToCamel(msg.data))
-  ),
+  ON_WEBSOCKET_MESSAGE: (context, { data }) => {
+    if (data.type || data.message) {
+      return context.dispatch('ON_MESSAGE', objSnakeToCamel(data));
+    }
+    if (data.seq || data.error) {
+      console.warn('Chat request was not completed', data);
+      return null;
+    }
+    return context.dispatch('ON_SESSION_INFO_MESSAGE', objSnakeToCamel(data));
+  },
 
   // process chat session data, received as 1st msg
   ON_SESSION_INFO_MESSAGE: (context, message) => {
@@ -128,7 +134,9 @@ const actions = {
   },
 
   TRIGGER_LISTENERS: async (context, message) => {
-    const listeners = context.state._listeners[message.type];
+    const listeners = hasOwn(context.state._listeners, message.type)
+      ? context.state._listeners[message.type]
+      : null;
     if (listeners && listeners.length) {
       await triggerListeners({
         listeners,
@@ -326,7 +334,7 @@ const mutations = {
   },
   REMOVE_MESSAGE_BY_SEQ: (state, seq) => {
     const msgIndex = state.messages.findIndex((msg) => msg.seq === seq);
-    state.messages.splice(msgIndex, 1);
+    if (msgIndex !== -1) state.messages.splice(msgIndex, 1);
   },
   PUSH_MESSAGE: (state, message) => {
     state.messages.push(message);

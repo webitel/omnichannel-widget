@@ -18,6 +18,7 @@
       </div>
     </transition-expand>
     <wt-omni-widget-button
+      v-if="visibleBtn"
       :type="visibleBtn.type"
       @click="handleBtnClick"
     ></wt-omni-widget-button>
@@ -29,6 +30,7 @@ import isEmpty from '@webitel/ui-sdk/src/scripts/isEmpty';
 import { TransitionExpand } from 'vue-transition-expand';
 import AlternativeChannel from '../../enums/AlternativeChannel.enum';
 import WidgetChannel from '../../enums/WidgetChannel.enum';
+import safeUrl, { UrlSchemes } from '../../scripts/safeUrl';
 import WtOmniWidgetButton from './wt-omni-widget-button.vue';
 
 const ServiceButtons = {
@@ -61,19 +63,24 @@ export default {
           if (!alternativeChannels.includes(channelName)) return channels;
 
           let url = channelUrl;
+          let schemes = UrlSchemes.LINK;
 
           switch (channelName) {
             case AlternativeChannel.EMAIL: {
               url = /^mailto:/.test(url) ? url : 'mailto:'.concat(url);
+              schemes = UrlSchemes.EMAIL;
               break;
             }
             case AlternativeChannel.VIBER: {
+              schemes = UrlSchemes.VIBER;
               break;
             }
             default: {
               url = /^(http(s?)):/.test(url) ? url : 'https://'.concat(url);
             }
           }
+
+          if (!safeUrl(url, schemes)) return channels;
 
           return [
             ...channels, {

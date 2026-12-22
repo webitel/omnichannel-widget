@@ -3,6 +3,7 @@ import { objCamelToSnake, objSnakeToCamel } from '@webitel/ui-sdk/src/scripts/ca
 
 const instance = axios.create({
   withCredentials: true,
+  xsrfCookieName: null,
 });
 
 instance.interceptors.request.use(
@@ -24,7 +25,7 @@ instance.interceptors.request.use(
 
 instance.interceptors.response.use(
   (response) => objSnakeToCamel(response.data),
-  (error) => Promise.reject(error.response.data),
+  (error) => Promise.reject(error.response?.data ?? error),
 );
 
 export default instance;

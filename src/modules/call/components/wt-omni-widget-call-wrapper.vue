@@ -60,6 +60,7 @@ export default {
         case SessionState.RINGING:
           return 'call-ringing';
         case SessionState.ACTIVE:
+        case SessionState.HOLD:
           return 'call-active';
         default:
           return 'call-start';
