@@ -79,4 +79,40 @@ describe('MessageMenu', () => {
     wrapper.findComponent(MenuButton).vm.$emit('click');
     expect(openLink).toHaveBeenCalledWith(button);
   });
+
+  describe('link opening', () => {
+    const click = (url) => {
+      const open = jest.spyOn(window, 'open').mockReturnValue(null);
+      const wrapper = shallowMount(MessageMenu, {
+        propsData: { buttons: [{ button: [{ type: MenuButtonType.URL, url }] }] },
+      });
+      wrapper.findComponent(MenuButton).vm.$emit('click');
+      return open;
+    };
+
+    afterEach(() => jest.restoreAllMocks());
+
+    it('opens link without access to the page', () => {
+      const url = 'https://example.com';
+      expect(click(url)).toHaveBeenCalledWith(url, '_blank', 'noopener,noreferrer');
+    });
+
+    it.each([
+      'javascript:void(0)',
+      'JavaScript:void(0)',
+      ' javascript:void(0)',
+      'java\tscript:void(0)',
+      'data:text/html,jest',
+      'vbscript:jest',
+    ])('does not open %j', (url) => {
+      expect(click(url)).not.toHaveBeenCalled();
+    });
+  });
+
+  it('skips button with inherited property name as type', () => {
+    const wrapper = shallowMount(MessageMenu, {
+      propsData: { buttons: [{ button: [{ type: 'constructor' }, { type: '__proto__' }] }] },
+    });
+    expect(wrapper.vm.menu).toEqual([]);
+  });
 });

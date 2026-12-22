@@ -242,4 +242,19 @@ describe('chat module: actions', () => {
       MessageType.FILE,
     ]);
   });
+
+  it.each([{ seq: 1, error: 'jest' }, { seq: 1, result: {} }, { error: 'jest' }])(
+    'ON_WEBSOCKET_MESSAGE does not treat response %j as session info',
+    async (data) => {
+      jest.spyOn(console, 'warn').mockImplementationOnce(() => {});
+      await chat.actions.ON_WEBSOCKET_MESSAGE(context, { data });
+      expect(context.dispatch).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(['constructor', '__proto__'])('TRIGGER_LISTENERS ignores type %s', async (type) => {
+    jest.spyOn(console, 'warn').mockImplementationOnce(() => {});
+    context.state._listeners = {};
+    await expect(chat.actions.TRIGGER_LISTENERS(context, { type })).resolves.toBeUndefined();
+  });
 });

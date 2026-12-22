@@ -5,8 +5,11 @@ node_modules
 static-demo/omni-widget
 
 # local env files
+.env
 .env.local
 .env.*.local
+*.pem
+*.key
 
 # Log files
 npm-debug.log*

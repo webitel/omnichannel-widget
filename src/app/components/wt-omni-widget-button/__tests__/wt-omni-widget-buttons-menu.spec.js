@@ -88,4 +88,17 @@ describe('WtOmniWidgetButtonsMenu', () => {
       .vm.$emit('click');
     expect(wrapper.emitted().open).toBeTruthy();
   });
+
+  it.each([
+    [AlternativeChanne.VIBER, 'javascript:void(0)'],
+    [AlternativeChanne.VIBER, 'JavaScript:void(0)'],
+    [AlternativeChanne.VIBER, 'data:text/html,jest'],
+    [AlternativeChanne.TELEGRAM, 'javascript:void(0)'],
+  ])('skips %s channel with url %s', (channel, url) => {
+    const wrapper = shallowMount(WtOmniWidgetButtonsMenu, {
+      computed: { config: () => ({ alternativeChannels: { [channel]: url } }) },
+    });
+    expect(wrapper.vm.buttons).toEqual([]);
+    expect(wrapper.findComponent({ name: 'wt-omni-widget-button' }).exists()).toBe(false);
+  });
 });

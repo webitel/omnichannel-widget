@@ -4,6 +4,7 @@
     :class="`wt-omni-widget-btn--${type}`"
     :href="url"
     class="wt-omni-widget-btn"
+    rel="noopener noreferrer"
     target="_blank"
   >
     <wt-icon

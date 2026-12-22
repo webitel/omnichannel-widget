@@ -40,4 +40,21 @@ describe('Chats: WtOmniWidgetWindowContent', () => {
 
     expect(scrollToBottom).toHaveBeenCalled();
   });
+
+  it.each(['__proto__', 'constructor', 'jest', undefined])('does not render message of type %s', (type) => {
+    const wrapper = shallowMount(WtOmniWidgetWindowContent, {
+      propsData: { namespace },
+      computed: { messages: () => [{ type }] },
+    });
+    expect(wrapper.element.children).toHaveLength(0);
+    expect(Object.prototype).not.toHaveProperty('_Ctor');
+  });
+
+  it('renders text message', () => {
+    const wrapper = shallowMount(WtOmniWidgetWindowContent, {
+      propsData: { namespace },
+      computed: { messages: () => [{ type: 'text' }] },
+    });
+    expect(wrapper.element.children).toHaveLength(1);
+  });
 });

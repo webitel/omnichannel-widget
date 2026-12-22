@@ -9,7 +9,7 @@
     <p
       class="error-section__text error-section__detail"
       v-show="showErrorDetail"
-    >{{ error.detail }}</p>
+    >{{ error.detail || error.message }}</p>
   </section>
 </template>
 
@@ -27,7 +27,7 @@ export default {
       return !isEmpty(this.error);
     },
     statusLocale() {
-      const path = 'appointment.error.'.concat(this.error.status.replaceAll('.', '_'));
+      const path = 'appointment.error.'.concat((this.error.status || '').replaceAll('.', '_'));
       return this.$te(path) ? this.$t(path) : false;
     },
     showErrorDetail() {

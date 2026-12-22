@@ -25,4 +25,11 @@ describe('Message Text', () => {
     });
     expect(wrapper.find('.wt-omni-widget-chat-message-text').find('a').exists()).toBe(true);
   });
+
+  it('opens links without access to the page', () => {
+    const wrapper = shallowMount(MessageText, {
+      propsData: { text: 'https://dev.webitel.com' },
+    });
+    expect(wrapper.find('a').attributes('rel')).toBe('noopener noreferrer');
+  });
 });

@@ -37,4 +37,12 @@ describe('WtOmniWidgetButton', () => {
     expect(wrapper.find('a').exists()).toBe(false);
     expect(wrapper.find('button').exists()).toBe(true);
   });
+
+  it('renders link without access to the page', () => {
+    const wrapper = shallowMount(WtOmniWidgetButton, {
+      propsData: { type: 'viber', url: 'viber://jest' },
+      stubs,
+    });
+    expect(wrapper.find('a').attributes('rel')).toBe('noopener noreferrer');
+  });
 });

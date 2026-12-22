@@ -34,6 +34,7 @@
 
 <script>
 import prettifyFileSize from '@webitel/ui-sdk/src/scripts/prettifyFileSize';
+import safeUrl, { UrlSchemes } from '../../../../../../../app/scripts/safeUrl';
 import ProgressBar from '../../../../../../../app/components/utils/progress-bar.vue';
 
 export default {
@@ -52,9 +53,12 @@ export default {
   },
   methods: {
     downloadDocument() {
+      const url = safeUrl(this.file.url, UrlSchemes.FILE);
+      if (!url) return;
       const a = document.createElement('a');
-      a.href = this.file.url;
+      a.href = url;
       a.target = '_blank';
+      a.rel = 'noopener noreferrer';
       a.download = this.file.name;
       a.click();
     },

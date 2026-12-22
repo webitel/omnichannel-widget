@@ -87,4 +87,11 @@ describe('chat module: mutations', () => {
     chat.mutations.ADD_LISTENER(state, { event: [MessageType.CONTACT], callback });
     expect(state._listeners[MessageType.CONTACT]).toContain(callback);
   });
+
+  it('REMOVE_MESSAGE_BY_SEQ keeps messages if there is no such seq', () => {
+    const messages = [{ seq: 1 }];
+    state.messages = [...messages];
+    chat.mutations.REMOVE_MESSAGE_BY_SEQ(state, 2);
+    expect(state.messages).toEqual(messages);
+  });
 });

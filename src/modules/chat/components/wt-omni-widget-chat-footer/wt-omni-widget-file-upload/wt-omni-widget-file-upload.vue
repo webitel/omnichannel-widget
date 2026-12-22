@@ -41,7 +41,10 @@ export default {
 
     processAttachmentImg(file) {
       return new Promise((resolve) => {
-        if (!file.type.includes('image')) resolve(file);
+        if (!file.type.includes('image')) {
+          resolve(file);
+          return;
+        }
         const fileReader = new FileReader();
         fileReader.onload = (event) => {
           // eslint-disable-next-line no-param-reassign

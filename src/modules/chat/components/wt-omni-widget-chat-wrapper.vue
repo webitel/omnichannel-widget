@@ -15,7 +15,7 @@ why there's d: contents; and this weird wrapper?
 
 <script>
 import eventBus from '@webitel/ui-sdk/src/scripts/eventBus';
-import { mapActions, mapState } from 'vuex';
+import { mapActions, mapMutations, mapState } from 'vuex';
 import ContentWrapper
   from '../../../app/components/wt-omni-widget-window/wt-omni-widget-window-content-wrapper/wt-omni-widget-window-content-wrapper.vue';
 import FooterWrapper
@@ -55,6 +55,9 @@ export default {
       listenOnMessage: 'LISTEN_ON_MESSAGE',
       onMessage: 'ON_MESSAGE',
     }),
+    ...mapMutations('chat', {
+      setUser: 'SET_USER',
+    }),
     async initSession() {
       if (this.client) return; // prevent reinitialization, but should be refactored
       try {
@@ -81,6 +84,8 @@ export default {
       }
     },
     initPreviewMode() {
+      const user = { contact: 'preview' };
+      this.setUser(user);
       const messages = [
         {
           type: 'text',
@@ -95,6 +100,7 @@ export default {
         {
           type: 'text',
           text: this.$t('chat.previewChatMessage2'),
+          from: user,
         },
       ];
       messages.forEach((message) => this.onMessage({ message }));

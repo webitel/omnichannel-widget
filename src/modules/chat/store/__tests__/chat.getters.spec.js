@@ -30,4 +30,9 @@ describe('chat module: getters', () => {
     expect(chat.getters.SHOW_BUTTONS(state, getters)(btnsMsg1)).toBe(true);
     expect(chat.getters.SHOW_BUTTONS(state, getters)(btnsMsg2)).toBe(true);
   });
+
+  it('IS_MY_MESSAGE is false if both contacts are unknown', () => {
+    expect(chat.getters.IS_MY_MESSAGE({ user: {} })({ from: {} })).toBe(false);
+    expect(chat.getters.IS_MY_MESSAGE({})({})).toBe(false);
+  });
 });

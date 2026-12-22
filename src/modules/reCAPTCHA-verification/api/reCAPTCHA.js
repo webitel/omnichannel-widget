@@ -14,13 +14,14 @@ export const initializeReCAPTCHA = async ({ sitekey: _sitekey, verifyUrl: _verif
     document.head.appendChild(script);
 
     script.onload = () => resolve();
+    script.onerror = () => resolve();
   });
 };
 
 const executeReCAPTCHA = ({ action }) => window.grecaptcha.execute(sitekey, { action });
 
 const verifyReCAPTCHA = async (token) => {
-  const url = `${verifyUrl}?response=${token}`;
+  const url = `${verifyUrl}?response=${encodeURIComponent(token)}`;
   // if throws error, then isn't verified
   const result = await instance.get(url);
   if (!result.success) {

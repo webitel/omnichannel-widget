@@ -3,6 +3,8 @@ import ReactiveNowStoreModule
   from '../../../app/webitel-ui/store/ReactiveNowStoreModule/ReactiveNowStoreModule';
 import SessionState from '../enums/SessionState.enum';
 
+let unloadListener = null;
+
 const state = {
   // encapsulated
   userAgent: null,
@@ -47,11 +49,13 @@ const actions = {
 
         context.commit('SET_USER_AGENT', userAgent);
 
-        window.addEventListener('beforeunload', async (event) => {
+        if (unloadListener) window.removeEventListener('beforeunload', unloadListener);
+        unloadListener = async (event) => {
           await context.dispatch('CLOSE_USER_AGENT');
           // eslint-disable-next-line no-param-reassign
           delete event.returnValue; // page will always reload
-        });
+        };
+        window.addEventListener('beforeunload', unloadListener);
 
         userAgent.on('connected', () => {
           resolve();
@@ -61,11 +65,16 @@ const actions = {
       }
     });
   },
-  CLOSE_USER_AGENT: (context) => {
-    context.state.userAgent.stop();
-    context.commit('SET_USER_AGENT', null);
+  CLOSE_USER_AGENT: (context, userAgent = context.state.userAgent) => {
+    if (!userAgent) return;
+    userAgent.stop();
+    if (context.state.userAgent === userAgent) context.commit('SET_USER_AGENT', null);
   },
   MAKE_CALL: async (context, { initWithMuted }) => {
+    if (context.state.session || context.state.sessionState !== SessionState.IDLE) return;
+
+    let userAgent = null;
+
     await context.dispatch('now/SET_NOW_WATCHER');
 
     const initAudio = () => {
@@ -88,7 +97,7 @@ const actions = {
       context.commit('SET_SESSION_MUTE', false);
       context.commit('SET_SESSION_DTMF', '');
       context.commit('SET_SESSION', null);
-      context.dispatch('CLOSE_USER_AGENT');
+      context.dispatch('CLOSE_USER_AGENT', userAgent);
       context.dispatch('now/SET_NOW_WATCHER');
     };
 
@@ -120,7 +129,9 @@ const actions = {
       ended: () => closeSession(),
     };
 
+    if (context.state.userAgent) await context.dispatch('CLOSE_USER_AGENT');
     await context.dispatch('START_USER_AGENT');
+    userAgent = context.state.userAgent;
 
     const options = {
       eventHandlers,
@@ -128,15 +139,15 @@ const actions = {
       sessionTimersExpires: 300,
     };
     const { hostname } = new URL(context.rootState.config.call.url);
-    const session = context.state.userAgent.call(`sip:call-from-web@${hostname}`, options);
-    window.session = session;
+    const session = userAgent.call(`sip:call-from-web@${hostname}`, options);
     context.commit('SET_SESSION', session);
   },
   HANGUP: (context) => {
-    context.state.session.terminate();
+    context.state.session?.terminate();
   },
   TOGGLE_HOLD: (context) => {
     const { session } = context.state;
+    if (!session) return;
     if (session.isOnHold().local) {
       session.unhold();
     } else {
@@ -145,6 +156,7 @@ const actions = {
   },
   TOGGLE_MUTE: (context, value) => {
     const { session } = context.state;
+    if (!session) return null;
     // checking typeof because toggle button can send event
     if (value !== undefined && typeof value === 'boolean') {
       if (value) return session.mute();
@@ -157,7 +169,7 @@ const actions = {
   },
   SEND_DTMF: (context, digit) => {
     const { session } = context.state;
-    session.sendDTMF(digit);
+    session?.sendDTMF(digit);
   },
 };
 
