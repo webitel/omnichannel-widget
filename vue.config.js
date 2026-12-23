@@ -22,43 +22,19 @@ module.exports = {
     output: {
       libraryExport: 'default',
     },
-    module: {
-      rules: [
-        {
-          test: /\.worker\.js$/,
-          use: [
-            {
-              loader: 'worker-loader',
-              options: {
-                worker: {
-                  type: 'SharedWorker',
-                  options: {
-                    name: 'wt-omni-widget-shared-worker',
-                  },
-                },
-                inline: 'no-fallback',
-              },
-            },
-            {
-              loader: 'babel-loader',
-              options: {
-                presets: ['@babel/preset-env'],
-              },
-            },
-          ],
-        },
-      ],
-    },
   },
   chainWebpack: (config) => {
     config.plugin('polyfills').use(NodePolyfillPlugin);
-
-    config.module.rule('js').exclude.add(/\.worker\.js$/);
 
     config.module
           .rule('fonts')
           .type('asset/inline')
           .set('generator', {});
+
+    config.module
+          .rule('emoji-data')
+          .test(/emojibase\/data\.json$/)
+          .type('asset/inline');
 
     config.module
           .rule('svg')

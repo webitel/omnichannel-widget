@@ -36,4 +36,26 @@ describe('appointment api', () => {
     await AppointmentAPI.deleteAppointment(url);
     expect(localStorage).toHaveLength(0);
   });
+
+  it('keeps separate keys for different urls', async () => {
+    const otherUrl = 'https://example.com/appointments/other';
+    await schedule(Date.now() + 10000);
+    instance.post.mockResolvedValueOnce({ appointment: { key: 'other', expireKey: Date.now() + 10000 } });
+    await AppointmentAPI.postAppointment(otherUrl, {});
+
+    await AppointmentAPI.deleteAppointment(otherUrl);
+    expect(instance.delete).toHaveBeenCalledWith(otherUrl, { headers: { 'X-WBT-KEY': 'other' } });
+    await AppointmentAPI.getAppointment(url);
+    expect(instance.get).toHaveBeenCalledWith(url, { headers: { 'X-WBT-KEY': 'key' } });
+  });
+
+  it('uses and removes key saved by the previous version', async () => {
+    localStorage.setItem('wt-appoinment-key', 'previous');
+    localStorage.setItem('wt-appointment-key-expire', Date.now() + 10000);
+    await AppointmentAPI.getAppointment(url);
+    expect(instance.get).toHaveBeenCalledWith(url, { headers: { 'X-WBT-KEY': 'previous' } });
+
+    await AppointmentAPI.deleteAppointment(url);
+    expect(localStorage).toHaveLength(0);
+  });
 });

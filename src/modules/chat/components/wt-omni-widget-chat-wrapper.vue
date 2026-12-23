@@ -62,10 +62,8 @@ export default {
       if (this.client) return; // prevent reinitialization, but should be refactored
       try {
         await reCAPTCHify(() => {
-          const workerSupport = false && !!window.SharedWorker && !!window.BroadcastChannel; // FIXME
           const messageClient = new MessageClient({
             url: this.config.chat.url,
-            workerSupport,
           });
           this.initializeSession({ messageClient });
           this.setOnMessageListener();
