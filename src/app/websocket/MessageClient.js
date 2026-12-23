@@ -1,6 +1,5 @@
 import MessageEvents from './enums/MessageEvents.enum';
 import MainThreadMessagingStrategy from './strategies/MainThreadMessagingStrategy/MainThreadMessagingStrategy';
-import WorkerMessagingStrategy from './strategies/WorkerMessagingStrategy/WorkerMessagingStrategy';
 
 export default class MessageClient {
   _wsUrl = '';
@@ -51,11 +50,8 @@ export default class MessageClient {
     else console.warn('there is no listeners for websocket event type: ', data.type);
   }
 
-  _selectStrategy(workerSupport) {
-    let strategy;
-
-    if (workerSupport) strategy = new WorkerMessagingStrategy();
-    else strategy = new MainThreadMessagingStrategy();
+  _initStrategy() {
+    const strategy = new MainThreadMessagingStrategy();
 
     strategy
       .subscribe(this._handleMessage.bind(this))
@@ -63,8 +59,8 @@ export default class MessageClient {
     this._msgStrategy = strategy;
   }
 
-  constructor({ url, workerSupport }) {
+  constructor({ url }) {
     this._wsUrl = url;
-    this._selectStrategy(workerSupport);
+    this._initStrategy();
   }
 }

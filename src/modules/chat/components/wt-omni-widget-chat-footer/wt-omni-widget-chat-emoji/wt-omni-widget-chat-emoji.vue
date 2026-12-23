@@ -18,6 +18,7 @@
 
 <script>
 import { Picker } from 'emoji-picker-element';
+import emojiDataSource from 'emoji-picker-element-data/en/emojibase/data.json';
 
 export default {
   name: 'wt-omni-widget-chat-emoji',
@@ -36,6 +37,7 @@ export default {
     initPicker() {
       // https://github.com/nolanlawson/emoji-picker-element#javascript-api
       this.picker = new Picker({
+        dataSource: emojiDataSource,
         i18n: this.$i18n.t('emojiPicker'),
       });
       this.appendPicker();

@@ -9,6 +9,7 @@ import App from './app/app.vue';
 import store from './app/store';
 import i18n from './app/locale/i18n';
 
+import upgradeConfigUrls from './app/scripts/upgradeConfigUrls';
 import globalConfigMixin from './app/mixins/globalConfigMixin';
 
 import {
@@ -54,7 +55,7 @@ const defaultConfig = merge(devConfig, {
 
 export default class WtOmniWidget {
   constructor(selector, _config = {}) {
-    const config = merge(defaultConfig, _config);
+    const config = upgradeConfigUrls(merge(defaultConfig, _config));
     this.mountApp({
       selector,
       config,
@@ -79,6 +80,6 @@ export default class WtOmniWidget {
 
   // eslint-disable-next-line class-methods-use-this
   async setConfig(config) {
-    return store.dispatch('SET_CONFIG', config);
+    return store.dispatch('SET_CONFIG', upgradeConfigUrls(config));
   }
 }
